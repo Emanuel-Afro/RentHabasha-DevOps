@@ -1,26 +1,29 @@
-# Terraform
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfplan
-crash.log
-crash.*.log
-*.tfvars
-*.tfvars.json
-override.tf
-override.tf.json
-*_override.tf
-*_override.tf.json
+    # Terraform
+    .terraform/
+    *.tfstate
+    *.tfstate.*
+    *.tfplan
+    crash.log
+    crash.*.log
+    *.tfvars
+    *.tfvars.json
+    override.tf
+    override.tf.json
+    *_override.tf
+    *_override.tf.json
 
-# Sensitive files
-.env
-.env.*
-!.env.example
+    # Sensitive files
+    .env
+    .env.*
+    !.env.example
 
-# IDE
-.vscode/
-.idea/
+    # IDE
+    .vscode/
+    .idea/
 
-# OS
-.DS_Store
-Thumbs.db
+    # OS
+    .DS_Store
+    Thumbs.db
+
+    # Big files
+    *.zip
