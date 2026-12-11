@@ -1,5 +1,6 @@
 clusterName: rent-habesha-cluster
 region: us-east-1
+vpcId: vpc-0e5f60b98a7f0fccd  
 
 serviceAccount:
   create: true
