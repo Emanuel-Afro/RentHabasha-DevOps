@@ -112,12 +112,83 @@ resource "aws_vpc_security_group_ingress_rule" "rent_habesha_alb_ingress" {
   to_port = each.value.to_port
   ip_protocol = each.value.ip_protocol
 }
-
+resource "aws_vpc_security_group_egress_rule" "rent_habesha_alb_egress" {
+  for_each = var.rent_habesha_alb_egress
+  security_group_id = aws_security_group.rent_habesha_alb_sg.id
+  referenced_security_group_id = aws_security_group.rent_habesha_worker_node_sg.id
+ from_port = each.value.from_port
+ to_port = each.value.to_port
+  ip_protocol = var.ip_protocol
+}
 //----------------Need to be configured once the destination port identified (WN or Application)
-# resource "aws_vpc_security_group_egress_rule" "rent_habesha_alb_egress" {
-#   security_group_id = aws_security_group.rent_habesha_alb_sg.id
-#   from_port = 
-#   to_port = 
-#   ip_protocol = 
-# }
+resource "aws_vpc_security_group_ingress_rule" "rent_habesha_wn_ingress" {
+  for_each = var.rent_habesha_wn_ingress
+  security_group_id = aws_security_group.rent_habesha_worker_node_sg.id
+  referenced_security_group_id = aws_security_group.rent_habesha_alb_sg.id
+  from_port = each.value.from_port
+  to_port = each.value.to_port
+  ip_protocol = var.ip_protocol
+}
+resource "aws_vpc_security_group_ingress_rule" "rent_habesha_wn_ingress_2" {
+    for_each = var.rent_habesha_wn_ingress_2
+  security_group_id = aws_security_group.rent_habesha_worker_node_sg.id
+  referenced_security_group_id = aws_eks_cluster.rent_habesha_eks_cluster.vpc_config[0].cluster_security_group_id
+  from_port = each.value.from_port
+  to_port = each.value.to_port
+  ip_protocol = var.ip_protocol
+}
+resource "aws_vpc_security_group_egress_rule" "rent_habesha_wn_egress" {
+  for_each = var.rent_habesha_wn_egress_rule
+  security_group_id = aws_security_group.rent_habesha_worker_node_sg.id
+  
+  cidr_ipv4 = each.value.cidr_ipv4
+  from_port = each.value.from_port
+  to_port = each.value.to_port
+  ip_protocol = each.value.ip_protocol
+}
 
+
+//AWS Load Balancer Controller
+resource "aws_iam_role" "rent_habesha_controller_role" {
+  name = "rent-habesha-controller"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+         "sts:AssumeRole",
+         "sts:TagSession"   # attaches session tags to EKS
+        ]
+        Effect = "Allow"
+        Principal = {
+          Service = "pods.eks.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_policy" "rent_habesha_controller_policy" {
+  name = "rent-habesha-controller-policy"
+  policy = file("${path.module}/iam_policy.json")
+}
+
+resource "aws_iam_role_policy_attachment" "rent_habesha_controller_policy_attachment" {
+//name = "rent-habesha-controller-policy-attachment"
+role = aws_iam_role.rent_habesha_controller_role.name
+policy_arn = aws_iam_policy.rent_habesha_controller_policy.arn
+}
+
+//=======Connect EKS-cluster, ServiceAccount,namespace
+resource "aws_eks_pod_identity_association" "rent_habesha_eks_pod_identity" {
+  cluster_name = aws_eks_cluster.rent_habesha_eks_cluster.name
+  namespace = "kube-system"
+  service_account = "aws-load-balancer-controller"
+  role_arn = aws_iam_role.rent_habesha_controller_role.arn
+  disable_session_tags = false
+
+}
+resource "aws_eks_addon" "rent_habesha_pod_identity_agent" {
+  cluster_name = aws_eks_cluster.rent_habesha_eks_cluster.name
+  addon_name = "eks-pod-identity-agent"
+}

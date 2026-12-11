@@ -16,4 +16,11 @@ module "Compute" {
   cluster_version               = var.cluster_version
   worker_node_policy            = var.worker_node_policy
   rent_habesha_alb_ingress_rule = var.rent_habesha_alb_ingress_rule
+  rent_habesha_wn_ingress_2     = var.rent_habesha_wn_ingress_2
+  rent_habesha_alb_egress       = var.rent_habesha_alb_egress
+  rent_habesha_wn_ingress       = var.rent_habesha_wn_ingress
+  ip_protocol                   = var.ip_protocol
+  rent_habesha_wn_egress_rule   = var.rent_habesha_wn_egress_rule
+  alb_policy                    = var.alb_policy
+
 }
